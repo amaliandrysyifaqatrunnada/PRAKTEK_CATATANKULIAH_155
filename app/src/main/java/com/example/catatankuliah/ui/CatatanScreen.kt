@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -67,14 +65,14 @@ fun CatatanContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Jurnal Akademik & Agenda",
+            text = "Catatan Kuliah",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
-            color = Color(0xFFCA8A04)
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
         )
         
         Text(
-            text = "Catatan disimpan di Room. Nama dan saklar disimpan di DataStore. Keduanya tetap ada setelah aplikasi ditutup.",
+            text = "Kelola materi, tugas, dan catatan perkuliahan secara terorganisir di Room & DataStore.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -86,8 +84,8 @@ fun CatatanContent(
             val gagal = pesan.contains("kosong", ignoreCase = true)
             Text(
                 text = pesan,
-                color = if (gagal) MaterialTheme.colorScheme.error else Color(0xFFCA8A04),
-                fontWeight = FontWeight.Bold
+                color = if (gagal) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium
             )
         }
 
@@ -108,6 +106,9 @@ private fun KartuPengaturan(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -125,11 +126,7 @@ private fun KartuPengaturan(
             )
             Button(
                 onClick = { onEvent(CatatanEvent.SimpanNama) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFEAB308),
-                    contentColor = Color.White
-                )
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Simpan nama", fontWeight = FontWeight.Bold)
             }
@@ -161,7 +158,7 @@ private fun FormCatatan(
         OutlinedTextField(
             value = state.judulInput,
             onValueChange = { onEvent(CatatanEvent.JudulBerubah(it)) },
-            label = { Text("Judul Agenda / Topik") },
+            label = { Text("Judul Catatan / Tugas") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -179,7 +176,7 @@ private fun FormCatatan(
             OutlinedTextField(
                 value = state.kategoriInput,
                 onValueChange = { onEvent(CatatanEvent.KategoriBerubah(it)) },
-                label = { Text("Jenis Agenda") },
+                label = { Text("Kategori") },
                 modifier = Modifier.weight(1f),
                 singleLine = true
             )
@@ -187,23 +184,18 @@ private fun FormCatatan(
         OutlinedTextField(
             value = state.isiInput,
             onValueChange = { onEvent(CatatanEvent.IsiBerubah(it)) },
-            label = { Text("Rincian Agenda / Catatan Target") },
+            label = { Text("Rincian Catatan") },
             modifier = Modifier.fillMaxWidth(),
             minLines = 2
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = { onEvent(CatatanEvent.Simpan) },
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFEAB308),
-                    contentColor = Color.White
-                )
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = if (state.sedangMengedit) "Perbarui Agenda" else "Tambah Agenda Baru",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    text = if (state.sedangMengedit) "Perbarui Catatan" else "Simpan Catatan Baru",
+                    fontWeight = FontWeight.Bold
                 )
             }
             if (state.sedangMengedit) {
@@ -221,8 +213,8 @@ private fun DaftarCatatan(
     onEvent: (CatatanEvent) -> Unit
 ) {
     when {
-        state.sedangMemuat -> CircularProgressIndicator(color = Color(0xFFEAB308))
-        state.daftar.isEmpty() -> Text("Belum ada agenda tersimpan di Room Database.")
+        state.sedangMemuat -> CircularProgressIndicator()
+        state.daftar.isEmpty() -> Text("Belum ada catatan tersimpan.")
         else -> state.daftar.forEach { catatan ->
             KartuCatatan(
                 catatan = catatan,
@@ -257,10 +249,10 @@ private fun KartuCatatan(
                 )
                 Row {
                     TextButton(onClick = { onEvent(CatatanEvent.MulaiUbah(catatan)) }) {
-                        Text("Ubah", color = Color(0xFFCA8A04), fontWeight = FontWeight.Bold)
+                        Text("Ubah", color = MaterialTheme.colorScheme.primary)
                     }
                     TextButton(onClick = { onEvent(CatatanEvent.Hapus(catatan.id)) }) {
-                        Text("Hapus", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                        Text("Hapus", color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
@@ -282,14 +274,14 @@ private fun KartuCatatan(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFFEF08A))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = catatan.mataKuliah,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF854D0E)
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -297,14 +289,14 @@ private fun KartuCatatan(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFFFEDD5))
+                                .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f))
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = catatan.kategori,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFFC2410C)
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.secondary
                             )
                         }
                     }

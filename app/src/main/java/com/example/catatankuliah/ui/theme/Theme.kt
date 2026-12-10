@@ -6,12 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = YellowPrimary,
+    primary = PrimaryIndigo,
     onPrimary = Color.White,
-    primaryContainer = YellowVariant,
-    secondary = AmberSecondary,
+    secondary = SecondaryCoral,
     onSecondary = Color.White,
-    background = BackgroundCream,
+    background = BackgroundSlate,
     surface = SurfaceWhite,
     onBackground = TextDark,
     onSurface = TextDark

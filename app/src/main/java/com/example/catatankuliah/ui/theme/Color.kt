@@ -2,10 +2,10 @@ package com.example.catatankuliah.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Skema Warna Kuning (Yellow / Golden Sun Theme)
-val YellowPrimary = Color(0xFFEAB308)     // Modern Golden Yellow
-val YellowVariant = Color(0xFFCA8A04)     // Deep Amber / Gold
-val AmberSecondary = Color(0xFFD97706)    // Warm Amber Accent
-val BackgroundCream = Color(0xFFFEFCE8)   // Soft Warm Cream Background
-val SurfaceWhite = Color(0xFFFFFFFF)      // Pure White Surface
-val TextDark = Color(0xFF1C1917)          // Dark Warm Charcoal
+// Skema Warna Indigo & Sunset Coral (Warna Baru Modern)
+val PrimaryIndigo = Color(0xFF4F46E5)
+val PrimaryLight = Color(0xFF818CF8)
+val SecondaryCoral = Color(0xFFF97316)
+val BackgroundSlate = Color(0xFFF8FAFC)
+val SurfaceWhite = Color(0xFFFFFFFF)
+val TextDark = Color(0xFF0F172A)
