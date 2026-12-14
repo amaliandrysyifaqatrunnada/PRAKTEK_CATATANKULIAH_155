@@ -2,11 +2,11 @@ package com.example.catatankuliah.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Skema Warna Baru: Emerald Modern & Indigo Slate (Fresh & Professional)
-val EmeraldPrimary = Color(0xFF0D9488)       // Deep Emerald Teal
-val EmeraldContainer = Color(0xFFCCFBF1)     // Soft Mint Container
-val IndigoSecondary = Color(0xFF6366F1)      // Vibrant Indigo Accent
-val BackgroundSlate = Color(0xFFF1F5F9)      // Cool Slate Soft Background
+// Skema Warna Baru: Rose Crimson & Violet Accent (Unik, Modern & Berbeda Total)
+val RosePrimary = Color(0xFFE11D48)          // Modern Vibrant Rose
+val RoseContainer = Color(0xFFFFE4E6)        // Soft Rose Pastel Container
+val VioletSecondary = Color(0xFF7C3AED)      // Deep Violet Accent
+val BackgroundLavender = Color(0xFFFAF5FF)   // Soft Lavender Warm Background
 val SurfaceWhite = Color(0xFFFFFFFF)         // Clean Pure White
-val TextSlateDark = Color(0xFF0F172A)        // Deep Slate Dark Text
-val TextMuted = Color(0xFF64748B)            // Muted Subtitle Text
+val TextDarkViolet = Color(0xFF2E1065)       // Dark Violet Text
+val TextMuted = Color(0xFF6B7280)            // Muted Text
