@@ -1,7 +1,7 @@
 package com.example.catatankuliah.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,20 +22,19 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,116 +52,128 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * CatatanScreen - Layar utama bertema Ijo Telor Asin (Soft Duck Egg Teal).
+ * CatatanScreen - Layout baru bertema Modern Red Minimalist Hub dengan Accordion Settings.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatatanScreen(viewModel: CatatanViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("📚 ", fontSize = 20.sp)
-                        Text(
-                            text = "Catatan Kuliah",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F766E), // Ijo Telor Asin Deep Teal
-                    titleContentColor = Color.White
-                )
-            )
-        }
-    ) { innerPadding ->
-        CatatanContent(
-            state = state,
-            onEvent = viewModel::onEvent,
-            modifier = Modifier.padding(innerPadding)
-        )
-    }
+    CatatanContent(state = state, onEvent = viewModel::onEvent)
 }
 
 @Composable
 fun CatatanContent(
     state: CatatanUiState,
-    onEvent: (CatatanEvent) -> Unit,
-    modifier: Modifier = Modifier
+    onEvent: (CatatanEvent) -> Unit
 ) {
+    var bukaPengaturan by remember { mutableStateOf(false) }
+
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color(0xFFFFF1F2))
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // 1. KARTU PROFIL PENGGUNA (DataStore Preference Card)
-        KartuProfilSiswa(state = state, onEvent = onEvent)
+        // 1. TOP FLOATING APP BAR & USER AVATAR
+        TopHubHeader(state = state, onTogglePengaturan = { bukaPengaturan = !bukaPengaturan })
 
-        // 2. KARTU FORM INPUT (Form Catatan Baru / Edit)
-        KartuFormInput(state = state, onEvent = onEvent)
+        // 2. ACCORDION PENGATURAN (DATASTORE PREFERENCE TOGGLE BOX)
+        if (bukaPengaturan) {
+            BoxPengaturanDataStore(state = state, onEvent = onEvent)
+        }
 
-        // Pesan Validasi / Status
+        // 3. FORM INPUT CATATAN / EDIT (FORM MINIMALIS BERBENTUK FLOATING BOX)
+        FormFloatingInput(state = state, onEvent = onEvent)
+
+        // Status Pesan Error / Notifikasi
         state.pesan?.let { pesan ->
             val gagal = pesan.contains("kosong", ignoreCase = true)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(if (gagal) Color(0xFFFFE4E6) else Color(0xFFCCFBF1))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (gagal) Color(0xFFFFE4E6) else Color(0xFFFFEDD5))
                     .padding(12.dp)
             ) {
                 Text(
                     text = pesan,
-                    color = if (gagal) Color(0xFFE11D48) else Color(0xFF0F766E),
+                    color = if (gagal) Color(0xFFB91C1C) else Color(0xFFC2410C),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
             }
         }
 
-        HorizontalDivider(color = Color(0xFF99F6E4))
+        HorizontalDivider(color = Color(0xFFFECDD3))
 
-        // 3. HEADER DAFTAR CATATAN & COUNTER BADGE
+        // 4. HEADER DAFTAR CATATAN & STAT BADGE
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "📌 Daftar Catatan Tersimpan",
+                text = "📚 Catatan Tersimpan",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF134E4A)
+                fontWeight = FontWeight.Black,
+                color = Color(0xFF881337)
             )
-            Box(
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(Color(0xFF0F766E))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = if (state.sedangMemuat) "..." else "${state.daftar.size} Data",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
+            Text(
+                text = if (state.sedangMemuat) "Memuat..." else "${state.daftar.size} Catatan di Room",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF9F1239)
+            )
         }
 
-        DaftarCatatanTicket(state = state, onEvent = onEvent)
+        DaftarCatatanModern(state = state, onEvent = onEvent)
     }
 }
 
 @Composable
-private fun KartuProfilSiswa(
+private fun TopHubHeader(
+    state: CatatanUiState,
+    onTogglePengaturan: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            val nama = state.namaTersimpan.ifBlank { "Mahasiswa" }
+            Text(
+                text = "Catatan $nama",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Black,
+                color = Color(0xFF881337)
+            )
+            Text(
+                text = "Sistem Manajemen Tugas & Jurnal Akademik",
+                fontSize = 12.sp,
+                color = Color(0xFF9F1239).copy(alpha = 0.8f)
+            )
+        }
+
+        // Tombol Toggle Pengaturan DataStore
+        Box(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Color(0xFFBE123C))
+                .clickable { onTogglePengaturan() }
+                .padding(10.dp)
+        ) {
+            Text("⚙️", fontSize = 16.sp)
+        }
+    }
+}
+
+@Composable
+private fun BoxPengaturanDataStore(
     state: CatatanUiState,
     onEvent: (CatatanEvent) -> Unit
 ) {
@@ -173,38 +184,15 @@ private fun KartuProfilSiswa(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Color(0xFF99F6E4))
-                        .padding(10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("👤", fontSize = 18.sp)
-                }
-                Column {
-                    val nama = state.namaTersimpan.ifBlank { "Belum diatur" }
-                    Text(
-                        text = "Pengguna: $nama",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = Color(0xFF134E4A)
-                    )
-                    Text(
-                        text = "Preferensi tersimpan otomatis di DataStore",
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
+            Text(
+                text = "⚙️ Pengaturan DataStore",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFBE123C)
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -215,44 +203,34 @@ private fun KartuProfilSiswa(
                     label = { Text("Ubah Nama Mahasiswa") },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF0F766E)
-                    )
+                    shape = RoundedCornerShape(10.dp)
                 )
                 Button(
                     onClick = { onEvent(CatatanEvent.SimpanNama) },
                     modifier = Modifier.align(Alignment.CenterVertically),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0F766E)
-                    )
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFBE123C))
                 ) {
                     Text("Simpan", fontWeight = FontWeight.Bold)
                 }
             }
-
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFF0FDFA))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Tampilkan isi catatan di daftar",
+                    text = "Tampilkan rincian isi catatan",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF134E4A)
+                    color = Color(0xFF881337)
                 )
                 Switch(
                     checked = state.tampilkanIsi,
                     onCheckedChange = { onEvent(CatatanEvent.TampilkanIsiBerubah(it)) },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
-                        checkedTrackColor = Color(0xFF0F766E)
+                        checkedTrackColor = Color(0xFFBE123C)
                     )
                 )
             }
@@ -261,39 +239,40 @@ private fun KartuProfilSiswa(
 }
 
 @Composable
-private fun KartuFormInput(
+private fun FormFloatingInput(
     state: CatatanUiState,
     onEvent: (CatatanEvent) -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    text = if (state.sedangMengedit) "✏️ Edit Catatan" else "➕ Tambah Catatan Baru",
+                    text = if (state.sedangMengedit) "✏️ Perbarui Catatan" else "📝 Buat Catatan Baru",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F766E)
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFFBE123C)
                 )
             }
 
             OutlinedTextField(
                 value = state.judulInput,
                 onValueChange = { onEvent(CatatanEvent.JudulBerubah(it)) },
-                label = { Text("Judul Catatan / Tugas") },
+                label = { Text("Judul Agenda / Topik") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF0F766E)
-                )
+                shape = RoundedCornerShape(10.dp)
             )
 
             Row(
@@ -306,7 +285,7 @@ private fun KartuFormInput(
                     label = { Text("Mata Kuliah") },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(10.dp)
                 )
                 OutlinedTextField(
                     value = state.kategoriInput,
@@ -314,17 +293,17 @@ private fun KartuFormInput(
                     label = { Text("Kategori") },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(10.dp)
                 )
             }
 
             OutlinedTextField(
                 value = state.isiInput,
                 onValueChange = { onEvent(CatatanEvent.IsiBerubah(it)) },
-                label = { Text("Isi / Rincian Catatan") },
+                label = { Text("Rincian / Catatan Target") },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(10.dp)
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -333,13 +312,13 @@ private fun KartuFormInput(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF0F766E)
+                        containerColor = Color(0xFFBE123C)
                     )
                 ) {
                     Text(
-                        text = if (state.sedangMengedit) "Perbarui" else "Simpan Ke Room Database",
+                        text = if (state.sedangMengedit) "Perbarui Data" else "+ Tambah Ke Room Database",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontSize = 14.sp
                     )
                 }
                 if (state.sedangMengedit) {
@@ -347,7 +326,7 @@ private fun KartuFormInput(
                         onClick = { onEvent(CatatanEvent.BatalUbah) },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Batal", color = MaterialTheme.colorScheme.error)
+                        Text("Batal", color = Color(0xFFBE123C))
                     }
                 }
             }
@@ -356,12 +335,12 @@ private fun KartuFormInput(
 }
 
 @Composable
-private fun DaftarCatatanTicket(
+private fun DaftarCatatanModern(
     state: CatatanUiState,
     onEvent: (CatatanEvent) -> Unit
 ) {
     when {
-        state.sedangMemuat -> CircularProgressIndicator(color = Color(0xFF0F766E))
+        state.sedangMemuat -> CircularProgressIndicator(color = Color(0xFFBE123C))
         state.daftar.isEmpty() -> Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -375,13 +354,13 @@ private fun DaftarCatatanTicket(
             ) {
                 Text(
                     text = "Belum ada catatan tersimpan di Room Database.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
+                    color = Color(0xFF9F1239),
+                    fontSize = 13.sp
                 )
             }
         }
         else -> state.daftar.forEach { catatan ->
-            TicketCardCatatan(
+            CardNoteModern(
                 catatan = catatan,
                 tampilkanIsi = state.tampilkanIsi,
                 onEvent = onEvent
@@ -391,111 +370,112 @@ private fun DaftarCatatanTicket(
 }
 
 @Composable
-private fun TicketCardCatatan(
+private fun CardNoteModern(
     catatan: Catatan,
     tampilkanIsi: Boolean,
     onEvent: (CatatanEvent) -> Unit
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = Color(0xFF99F6E4),
-                shape = RoundedCornerShape(16.dp)
-            ),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            // Left Accent Strip (Ijo Telor Asin Teal)
-            Box(
-                modifier = Modifier
-                    .width(6.dp)
-                    .height(110.dp)
-                    .background(Color(0xFF0F766E))
-            )
-
-            Column(
-                modifier = Modifier
-                    .padding(14.dp)
-                    .weight(1f)
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color(0xFFFFE4E6))
+                            .padding(6.dp)
+                    ) {
+                        Text("📕", fontSize = 12.sp)
+                    }
                     Text(
                         text = catatan.judul,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF134E4A)
+                        color = Color(0xFF881337)
                     )
-                    Row {
-                        TextButton(onClick = { onEvent(CatatanEvent.MulaiUbah(catatan)) }) {
-                            Text("Edit", color = Color(0xFF0F766E), fontWeight = FontWeight.Bold)
+                }
+
+                Row {
+                    TextButton(onClick = { onEvent(CatatanEvent.MulaiUbah(catatan)) }) {
+                        Text("Ubah", color = Color(0xFFBE123C), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                    TextButton(onClick = { onEvent(CatatanEvent.Hapus(catatan.id)) }) {
+                        Text("Hapus", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+            }
+
+            if (catatan.mataKuliah.isNotBlank() || catatan.kategori.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(vertical = 2.dp)
+                ) {
+                    if (catatan.mataKuliah.isNotBlank()) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFFFFE4E6))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "📖 ${catatan.mataKuliah}",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF9F1239)
+                            )
                         }
-                        TextButton(onClick = { onEvent(CatatanEvent.Hapus(catatan.id)) }) {
-                            Text("Hapus", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                    }
+                    if (catatan.kategori.isNotBlank()) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFFFFEDD5))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "🏷️ ${catatan.kategori}",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFC2410C)
+                            )
                         }
                     }
                 }
+            }
 
-                if (catatan.dibuatPada > 0) {
+            if (tampilkanIsi && catatan.isi.isNotBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = catatan.isi,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            if (catatan.dibuatPada > 0) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
                     Text(
                         text = formatWaktu(catatan.dibuatPada),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF64748B)
-                    )
-                }
-
-                if (catatan.mataKuliah.isNotBlank() || catatan.kategori.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(vertical = 2.dp)
-                    ) {
-                        if (catatan.mataKuliah.isNotBlank()) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFCCFBF1))
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    text = catatan.mataKuliah,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF115E59)
-                                )
-                            }
-                        }
-                        if (catatan.kategori.isNotBlank()) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFE0F2FE))
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                Text(
-                                    text = catatan.kategori,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0369A1)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (tampilkanIsi && catatan.isi.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = catatan.isi,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 11.sp
                     )
                 }
             }
@@ -515,7 +495,7 @@ private fun CatatanContentPreview() {
         CatatanContent(
             state = CatatanUiState(
                 sedangMemuat = false,
-                namaTersimpan = "Amalia",
+                namaTersimpan = "Mahasiswa",
                 daftar = listOf(
                     Catatan(
                         id = 1,

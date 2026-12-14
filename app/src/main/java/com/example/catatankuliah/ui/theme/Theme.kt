@@ -6,16 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColorScheme = lightColorScheme(
-    primary = TelorAsinPrimary,
+    primary = MaroonPrimary,
     onPrimary = Color.White,
-    primaryContainer = TelorAsinContainer,
-    onPrimaryContainer = TextDarkTeal,
-    secondary = CyanAccent,
+    primaryContainer = RoseContainer,
+    onPrimaryContainer = TextMaroonDark,
+    secondary = SunsetOrange,
     onSecondary = Color.White,
-    background = BackgroundTelorAsin,
+    background = BackgroundBlush,
     surface = SurfaceWhite,
-    onBackground = TextDarkTeal,
-    onSurface = TextDarkTeal
+    onBackground = TextMaroonDark,
+    onSurface = TextMaroonDark
 )
 
 @Composable
