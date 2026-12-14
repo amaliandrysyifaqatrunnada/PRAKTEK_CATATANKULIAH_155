@@ -53,7 +53,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * CatatanScreen - Layout baru bertema Rose Violet dengan struktur TopAppBar & Ticket Style Cards.
+ * CatatanScreen - Layar utama bertema Ijo Telor Asin (Soft Duck Egg Teal).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +74,7 @@ fun CatatanScreen(viewModel: CatatanViewModel = viewModel()) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = Color(0xFF0F766E), // Ijo Telor Asin Deep Teal
                     titleContentColor = Color.White
                 )
             )
@@ -116,19 +116,19 @@ fun CatatanContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (gagal) Color(0xFFFFE4E6) else Color(0xFFF3E8FF))
+                    .background(if (gagal) Color(0xFFFFE4E6) else Color(0xFFCCFBF1))
                     .padding(12.dp)
             ) {
                 Text(
                     text = pesan,
-                    color = if (gagal) Color(0xFFE11D48) else Color(0xFF7C3AED),
+                    color = if (gagal) Color(0xFFE11D48) else Color(0xFF0F766E),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
             }
         }
 
-        HorizontalDivider(color = Color(0xFFE9D5FF))
+        HorizontalDivider(color = Color(0xFF99F6E4))
 
         // 3. HEADER DAFTAR CATATAN & COUNTER BADGE
         Row(
@@ -140,12 +140,12 @@ fun CatatanContent(
                 text = "📌 Daftar Catatan Tersimpan",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = Color(0xFF134E4A)
             )
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondary)
+                    .background(Color(0xFF0F766E))
                     .padding(horizontal = 12.dp, vertical = 4.dp)
             ) {
                 Text(
@@ -183,7 +183,7 @@ private fun KartuProfilSiswa(
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .background(Color(0xFF99F6E4))
                         .padding(10.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -195,7 +195,7 @@ private fun KartuProfilSiswa(
                         text = "Pengguna: $nama",
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Color(0xFF134E4A)
                     )
                     Text(
                         text = "Preferensi tersimpan otomatis di DataStore",
@@ -217,7 +217,7 @@ private fun KartuProfilSiswa(
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary
+                        focusedBorderColor = Color(0xFF0F766E)
                     )
                 )
                 Button(
@@ -225,7 +225,7 @@ private fun KartuProfilSiswa(
                     modifier = Modifier.align(Alignment.CenterVertically),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = Color(0xFF0F766E)
                     )
                 ) {
                     Text("Simpan", fontWeight = FontWeight.Bold)
@@ -236,7 +236,7 @@ private fun KartuProfilSiswa(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFFAF5FF))
+                    .background(Color(0xFFF0FDFA))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -244,14 +244,15 @@ private fun KartuProfilSiswa(
                 Text(
                     text = "Tampilkan isi catatan di daftar",
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF134E4A)
                 )
                 Switch(
                     checked = state.tampilkanIsi,
                     onCheckedChange = { onEvent(CatatanEvent.TampilkanIsiBerubah(it)) },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
-                        checkedTrackColor = MaterialTheme.colorScheme.primary
+                        checkedTrackColor = Color(0xFF0F766E)
                     )
                 )
             }
@@ -279,7 +280,7 @@ private fun KartuFormInput(
                     text = if (state.sedangMengedit) "✏️ Edit Catatan" else "➕ Tambah Catatan Baru",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = Color(0xFF0F766E)
                 )
             }
 
@@ -289,7 +290,10 @@ private fun KartuFormInput(
                 label = { Text("Judul Catatan / Tugas") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFF0F766E)
+                )
             )
 
             Row(
@@ -329,7 +333,7 @@ private fun KartuFormInput(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = Color(0xFF0F766E)
                     )
                 ) {
                     Text(
@@ -357,7 +361,7 @@ private fun DaftarCatatanTicket(
     onEvent: (CatatanEvent) -> Unit
 ) {
     when {
-        state.sedangMemuat -> CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        state.sedangMemuat -> CircularProgressIndicator(color = Color(0xFF0F766E))
         state.daftar.isEmpty() -> Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -397,7 +401,7 @@ private fun TicketCardCatatan(
             .fillMaxWidth()
             .border(
                 width = 1.dp,
-                color = Color(0xFFF3E8FF),
+                color = Color(0xFF99F6E4),
                 shape = RoundedCornerShape(16.dp)
             ),
         shape = RoundedCornerShape(16.dp),
@@ -405,12 +409,12 @@ private fun TicketCardCatatan(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            // Left Accent Strip
+            // Left Accent Strip (Ijo Telor Asin Teal)
             Box(
                 modifier = Modifier
                     .width(6.dp)
                     .height(110.dp)
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(Color(0xFF0F766E))
             )
 
             Column(
@@ -427,11 +431,11 @@ private fun TicketCardCatatan(
                         text = catatan.judul,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Color(0xFF134E4A)
                     )
                     Row {
                         TextButton(onClick = { onEvent(CatatanEvent.MulaiUbah(catatan)) }) {
-                            Text("Edit", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            Text("Edit", color = Color(0xFF0F766E), fontWeight = FontWeight.Bold)
                         }
                         TextButton(onClick = { onEvent(CatatanEvent.Hapus(catatan.id)) }) {
                             Text("Hapus", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
@@ -443,7 +447,7 @@ private fun TicketCardCatatan(
                     Text(
                         text = formatWaktu(catatan.dibuatPada),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF9CA3AF)
+                        color = Color(0xFF64748B)
                     )
                 }
 
@@ -457,14 +461,14 @@ private fun TicketCardCatatan(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFFFE4E6))
+                                    .background(Color(0xFFCCFBF1))
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             ) {
                                 Text(
                                     text = catatan.mataKuliah,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF9F1239)
+                                    color = Color(0xFF115E59)
                                 )
                             }
                         }
@@ -472,14 +476,14 @@ private fun TicketCardCatatan(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFF3E8FF))
+                                    .background(Color(0xFFE0F2FE))
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
+                                ) {
                                 Text(
                                     text = catatan.kategori,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF6B21A8)
+                                    color = Color(0xFF0369A1)
                                 )
                             }
                         }
