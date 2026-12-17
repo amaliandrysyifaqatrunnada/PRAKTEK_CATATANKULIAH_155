@@ -1,56 +1,42 @@
 package com.example.catatankuliah.ui
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.catatankuliah.data.CatatanDatabase
+import com.example.catatankuliah.data.CatatanDto
 import com.example.catatankuliah.data.CatatanRepository
-import com.example.catatankuliah.data.PengaturanDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/**
- * Pemilik state layar. Database dibuat di sini karena butuh Context aplikasi,
- * bukan karena UI boleh mengenal Room.
- *
- * AndroidViewModel memberi Application. Jangan menyimpan Activity di ViewModel.
- */
-class CatatanViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = CatatanRepository(
-        dao = CatatanDatabase.getInstance(application).catatanDao(),
-        pengaturan = PengaturanDataStore(application)
-    )
+class CatatanViewModel : ViewModel() {
+    private val repository = CatatanRepository()
 
     private val _uiState = MutableStateFlow(CatatanUiState())
     val uiState: StateFlow<CatatanUiState> = _uiState.asStateFlow()
 
-    private var namaInputSudahDisiapkan = false
-
     init {
         viewModelScope.launch {
-            combine(
-                repository.catatan,
-                repository.namaPengguna,
-                repository.tampilkanIsi
-            ) { daftar, nama, tampilkan ->
-                Triple(daftar, nama, tampilkan)
-            }.collect { (daftar, nama, tampilkan) ->
-                _uiState.update { state ->
-                    val namaInput = if (namaInputSudahDisiapkan) state.namaInput else nama
-                    namaInputSudahDisiapkan = true
-                    state.copy(
-                        daftar = daftar,
-                        namaTersimpan = nama,
-                        namaInput = namaInput,
-                        tampilkanIsi = tampilkan,
-                        sedangMemuat = false
-                    )
+            repository.catatan.collect { daftar ->
+                _uiState.update {
+                    it.copy(daftar = daftar, sedangMemuat = false)
                 }
             }
+        }
+        muatData()
+    }
+
+    fun muatData() {
+        _uiState.update { it.copy(sedangMemuat = true, networkState = NetworkState.Loading) }
+        viewModelScope.launch {
+            repository.muatAwal()
+                .onSuccess {
+                    _uiState.update { state -> state.copy(sedangMemuat = false, networkState = NetworkState.Success("Data REST API Supabase dimuat.")) }
+                }
+                .onFailure { err ->
+                    _uiState.update { state -> state.copy(sedangMemuat = false, networkState = NetworkState.Error(err.message ?: "Gagal memuat REST API.")) }
+                }
         }
     }
 
@@ -77,10 +63,7 @@ class CatatanViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
             CatatanEvent.BatalUbah -> bersihkanForm()
-            is CatatanEvent.NamaBerubah ->
-                _uiState.update { it.copy(namaInput = event.nilai) }
-            CatatanEvent.SimpanNama -> simpanNama()
-            is CatatanEvent.TampilkanIsiBerubah -> ubahTampilanIsi(event.nilai)
+            CatatanEvent.RefreshData -> muatData()
         }
     }
 
@@ -96,37 +79,44 @@ class CatatanViewModel(application: Application) : AndroidViewModel(application)
         val kategori = sekarang.kategoriInput.trim()
         val yangDiedit = sekarang.catatanYangDiedit
 
+        _uiState.update { it.copy(networkState = NetworkState.Loading) }
+
         viewModelScope.launch {
             if (yangDiedit == null) {
                 repository.tambah(judul, isi, mataKuliah, kategori)
-                _uiState.update {
-                    it.copy(
-                        judulInput = "",
-                        isiInput = "",
-                        mataKuliahInput = "",
-                        kategoriInput = "",
-                        pesan = "Catatan tersimpan di perangkat"
-                    )
-                }
+                    .onSuccess {
+                        _uiState.update {
+                            it.copy(
+                                judulInput = "",
+                                isiInput = "",
+                                mataKuliahInput = "",
+                                kategoriInput = "",
+                                pesan = "Catatan tersimpan ke Supabase REST API",
+                                networkState = NetworkState.Success("Data berhasil ditambah")
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        _uiState.update { it.copy(pesan = err.message, networkState = NetworkState.Error(err.message ?: "Gagal menyimpan")) }
+                    }
             } else {
-                repository.ubah(
-                    yangDiedit.copy(
-                        judul = judul,
-                        isi = isi,
-                        mataKuliah = mataKuliah,
-                        kategori = kategori
-                    )
-                )
-                _uiState.update {
-                    it.copy(
-                        judulInput = "",
-                        isiInput = "",
-                        mataKuliahInput = "",
-                        kategoriInput = "",
-                        catatanYangDiedit = null,
-                        pesan = "Catatan diperbarui"
-                    )
-                }
+                repository.ubah(yangDiedit.id, judul, isi, mataKuliah, kategori)
+                    .onSuccess {
+                        _uiState.update {
+                            it.copy(
+                                judulInput = "",
+                                isiInput = "",
+                                mataKuliahInput = "",
+                                kategoriInput = "",
+                                catatanYangDiedit = null,
+                                pesan = "Catatan diperbarui di Supabase",
+                                networkState = NetworkState.Success("Data berhasil diubah")
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        _uiState.update { it.copy(pesan = err.message, networkState = NetworkState.Error(err.message ?: "Gagal mengubah")) }
+                    }
             }
         }
     }
@@ -143,25 +133,13 @@ class CatatanViewModel(application: Application) : AndroidViewModel(application)
                         isiInput = "",
                         mataKuliahInput = "",
                         kategoriInput = "",
-                        pesan = "Catatan dihapus"
+                        pesan = "Catatan dihapus dari Supabase",
+                        networkState = NetworkState.Success("Data berhasil dihapus")
                     )
                 } else {
-                    state.copy(pesan = "Catatan dihapus")
+                    state.copy(pesan = "Catatan dihapus dari Supabase", networkState = NetworkState.Success("Data berhasil dihapus"))
                 }
             }
-        }
-    }
-
-    private fun simpanNama() {
-        val nama = _uiState.value.namaInput
-        viewModelScope.launch {
-            repository.simpanNama(nama)
-        }
-    }
-
-    private fun ubahTampilanIsi(tampilkan: Boolean) {
-        viewModelScope.launch {
-            repository.simpanTampilkanIsi(tampilkan)
         }
     }
 
